@@ -1,0 +1,124 @@
+/* ═══════════════════════════════════════════
+   Cansat Ground Station – Global Dark Theme
+   ═══════════════════════════════════════════ */
+
+/* ── Base ── */
+QMainWindow, QWidget {
+    background-color: #0d1117;
+    color: #cfd8dc;
+    font-family: "Segoe UI", "SF Pro Display", "Noto Sans KR", sans-serif;
+    font-size: 12px;
+}
+
+/* ── Splitter ── */
+QSplitter::handle {
+    background: #1a2030;
+    width: 2px;
+}
+QSplitter::handle:hover {
+    background: #3a5070;
+}
+
+/* ── Tab Widget ── */
+QTabWidget::pane {
+    border: 1px solid #2a3040;
+    background: #111827;
+    border-radius: 0 0 4px 4px;
+}
+QTabBar::tab {
+    background: #1a2030;
+    color: #78909c;
+    padding: 8px 18px;
+    border: 1px solid #2a3040;
+    border-bottom: none;
+    border-radius: 4px 4px 0 0;
+    margin-right: 2px;
+    font-size: 12px;
+}
+QTabBar::tab:selected {
+    background: #111827;
+    color: #ffffff;
+    font-weight: 600;
+}
+QTabBar::tab:hover:!selected {
+    background: #252d40;
+    color: #b0bec5;
+}
+
+/* ── Tree Widget (텔레메트리 등) ── */
+QTreeWidget {
+    background: #111827;
+    alternate-background-color: #151d2e;
+    border: 1px solid #2a3040;
+    border-radius: 4px;
+    color: #cfd8dc;
+    font-family: "Consolas", "Courier New", monospace;
+    font-size: 12px;
+}
+QTreeWidget::item {
+    padding: 2px 4px;
+}
+QTreeWidget::item:selected {
+    background: #1e3a5f;
+    color: #ffffff;
+}
+QHeaderView::section {
+    background: #1a2030;
+    color: #78909c;
+    border: 1px solid #2a3040;
+    padding: 4px 8px;
+    font-weight: 600;
+}
+
+/* ── Scroll Bar ── */
+QScrollBar:vertical {
+    background: #0d1117;
+    width: 8px;
+    margin: 0;
+}
+QScrollBar::handle:vertical {
+    background: #2a3555;
+    min-height: 20px;
+    border-radius: 4px;
+}
+QScrollBar::handle:vertical:hover {
+    background: #3a5070;
+}
+QScrollBar::add-line:vertical, QScrollBar::sub-line:vertical {
+    height: 0;
+}
+QScrollBar::add-page:vertical, QScrollBar::sub-page:vertical {
+    background: none;
+}
+
+/* ── Push Button ── */
+QPushButton {
+    background: #2a3352;
+    color: #b0bec5;
+    border: 1px solid #3a4565;
+    border-radius: 4px;
+    padding: 5px 14px;
+    font-size: 11px;
+}
+QPushButton:hover {
+    background: #354070;
+    color: #ffffff;
+}
+QPushButton:pressed {
+    background: #1a2540;
+}
+
+/* ── Labels ── */
+QLabel {
+    color: #cfd8dc;
+}
+
+/* ── Tooltip ── */
+QToolTip {
+    background: #1a2030;
+    color: #cfd8dc;
+    border: 1px solid #3a4565;
+    padding: 4px 8px;
+    border-radius: 3px;
+    font-size: 11px;
+}

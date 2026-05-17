@@ -1,0 +1,155 @@
+<!DOCTYPE html>
+<html>
+<head>
+<meta charset="utf-8">
+<style>
+  html, body, #map { margin: 0; padding: 0; width: 100%; height: 100%; }
+</style>
+<link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css" />
+<script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js"></script>
+</head>
+<body>
+<div id="map"></div>
+<script>
+// Dark map tiles
+var map = L.map('map', { zoomControl: false }).setView([0, 0], 2);
+
+L.tileLayer('https://{s}.basemaps.cartocdn.com/dark_all/{z}/{x}/{y}{r}.png', {
+    attribution: '&copy; OSM & Carto',
+    maxZoom: 19
+}).addTo(map);
+
+L.control.zoom({ position: 'topright' }).addTo(map);
+
+// 위성 색상
+var SAT_COLORS = ['#4fc3f7', '#ffa726', '#66bb6a']; // A=파랑, B=주황, C=초록
+var SAT_NAMES  = ['SAT-A', 'SAT-B', 'SAT-C'];
+
+// 마커 & 트레일
+var markers = [];
+var trails  = [];
+var trailCoords = [[], [], []];
+var MAX_TRAIL = 500;
+
+for (var i = 0; i < 3; i++) {
+    // 원형 마커
+    markers.push(L.circleMarker([0, 0], {
+        radius: 8,
+        color: SAT_COLORS[i],
+        fillColor: SAT_COLORS[i],
+        fillOpacity: 0.8,
+        weight: 2
+    }).addTo(map).bindTooltip(SAT_NAMES[i], {
+        permanent: true, direction: 'right', className: 'sat-label',
+        offset: [10, 0]
+    }));
+
+    // 트레일 폴리라인
+    trails.push(L.polyline([], {
+        color: SAT_COLORS[i],
+        weight: 2,
+        opacity: 0.6,
+        dashArray: '4 4'
+    }).addTo(map));
+}
+
+// Ground Station 마커
+var gsMarker = null;
+// Drop Zone 마커
+var dzMarker = null;
+var dzCircle = null;
+
+// Following
+var followIdx = -1;
+
+// ── API 함수들 ──
+var firstFit = true;     // ★ 최초 1회 자동 줌 플래그
+var satReady = [false, false, false];
+
+window.updateSat = function(idx, lat, lon) {
+    if (idx < 0 || idx > 2) return;
+    if (lat === 0 && lon === 0) return;  // 무효 좌표 무시
+
+    var ll = [lat, lon];
+    markers[idx].setLatLng(ll);
+    satReady[idx] = true;
+
+    trailCoords[idx].push(ll);
+    if (trailCoords[idx].length > MAX_TRAIL) {
+        trailCoords[idx].shift();
+    }
+    trails[idx].setLatLngs(trailCoords[idx]);
+
+    // ★ 위성 위치가 하나라도 들어오면 자동 줌
+    if (firstFit) {
+        var bounds = L.latLngBounds();
+        for (var i = 0; i < 3; i++) {
+            if (satReady[i]) bounds.extend(markers[i].getLatLng());
+        }
+        if (bounds.isValid()) {
+            map.fitBounds(bounds.pad(0.3));
+            // 3개 다 들어오면 자동 줌 종료
+            if (satReady[0] && satReady[1] && satReady[2]) {
+                firstFit = false;
+            }
+        }
+    }
+
+    if (followIdx === idx) {
+        map.panTo(ll, { animate: true, duration: 0.3 });
+    }
+};
+
+window.followSat = function(idx) {
+    followIdx = idx;
+    if (idx >= 0 && idx <= 2) {
+        map.panTo(markers[idx].getLatLng(), { animate: true });
+    }
+};
+
+window.setGroundStation = function(lat, lon) {
+    if (gsMarker) map.removeLayer(gsMarker);
+    gsMarker = L.marker([lat, lon], {
+        icon: L.divIcon({
+            className: 'gs-icon',
+            html: '<div style="background:#fff;color:#000;padding:2px 6px;border-radius:3px;font-size:11px;font-weight:bold;white-space:nowrap;border:1px solid #555;">⌂ Ground Station</div>',
+            iconAnchor: [60, 12]
+        })
+    }).addTo(map);
+};
+
+window.setDropZone = function(lat, lon) {
+    if (dzMarker) map.removeLayer(dzMarker);
+    if (dzCircle) map.removeLayer(dzCircle);
+
+    dzMarker = L.marker([lat, lon], {
+        icon: L.divIcon({
+            className: 'dz-icon',
+            html: '<div style="color:#ff5252;font-size:20px;text-align:center;">⊕</div><div style="color:#ff5252;font-size:10px;white-space:nowrap;">Drop Zone</div>',
+            iconAnchor: [30, 12]
+        })
+    }).addTo(map);
+
+    dzCircle = L.circle([lat, lon], {
+        radius: 50,
+        color: '#ff5252',
+        fillColor: '#ff5252',
+        fillOpacity: 0.08,
+        weight: 1,
+        dashArray: '5 5'
+    }).addTo(map);
+};
+</script>
+<style>
+.sat-label {
+    background: rgba(0,0,0,0.7) !important;
+    border: 1px solid rgba(255,255,255,0.3) !important;
+    color: #fff !important;
+    font-size: 11px !important;
+    font-weight: bold !important;
+    padding: 2px 6px !important;
+    border-radius: 3px !important;
+}
+</style>
+</body>
+</html>
